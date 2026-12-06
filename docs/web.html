@@ -3,66 +3,139 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Web — ttfx</title>
+    <title>Web (WebAssembly) — ttfx</title>
+    <meta name="description" content="ttfx-node/web: the ttfx engine as WebAssembly, painting straight to canvas. playOnCanvas and the raw Session API." />
     <link rel="icon" href="./og.png" type="image/png" />
-    <meta name="theme-color" content="#0a0a10" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ttfx" />
-    <meta property="og:title" content="Web - ttfx" />
-    <meta property="og:description" content="The same fx engine as WebAssembly. Packed cells straight to canvas." />
-    <meta property="og:image" content="https://muhammad-owais-warsi.github.io/ttfx-js/og.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Web - ttfx" />
-    <meta name="twitter:description" content="The same fx engine as WebAssembly. Packed cells straight to canvas." />
-    <meta name="twitter:image" content="https://muhammad-owais-warsi.github.io/ttfx-js/og.png" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <nav>
-      <a class="brand" href="./">ttfx</a>
-      <a href="./cli.html" class="hide-sm">CLI</a>
-      <a href="./node.html" class="hide-sm">Node</a>
-      <a href="./web.html" class="active hide-sm">Web</a>
-      <a href="./effects.html" class="hide-sm">Effects</a>
-      <span class="spacer"></span>
-      <a class="nav-gh" href="https://github.com/Muhammad-Owais-Warsi/ttfx-js" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    <nav class="tmux" aria-label="Site">
+      <a class="sess" href="./">[ttfx-js]</a>
+      <div class="wins">
+        <a data-page="index.html" href="./">0:home</a>
+        <a data-page="effects.html" href="./effects.html">1:effects</a>
+        <a data-page="cli.html" href="./cli.html">2:cli</a>
+        <a data-page="node.html" href="./node.html">3:node</a>
+        <a data-page="web.html" href="./web.html">4:web</a>
+      </div>
+      <span class="sp"></span>
+      <div class="right">
+        <a href="https://github.com/Muhammad-Owais-Warsi/ttfx-js">github ↗</a>
+        <span class="hide-sm" id="tmux-clock">--:--:--</span>
+      </div>
     </nav>
-    <main class="wrap">
-      <h2 class="page-title">Web (<code>ttfx-node/web</code>)</h2>
-      <p class="lede">The same fx engine as WebAssembly. Packed cells go straight to <code>&lt;canvas&gt;</code> — no terminal emulator, no ANSI parsing. Bundlers pick the browser entry automatically.</p>
-      <pre><code>import init, { playOnCanvas, listEffects } from 'ttfx-node/web';
 
-await init(); // loads the wasm once
-console.log(listEffects().length); // 37
+    <header class="page-hero print">
+      <canvas class="dither" data-scene="tunnel" data-offset="31" aria-hidden="true"></canvas>
+      <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="wrap hero-copy">
+        <span class="label fig">fig. 01 — reference · ttfx-node/web</span>
+        <h1 aria-label="Web"><span data-scramble aria-hidden="true">Web</span></h1>
+        <p class="lede"><b>The same engine, compiled to WebAssembly.</b> Packed cells go straight to
+        <code>&lt;canvas&gt;</code>: no terminal emulator, no ANSI parsing. Bundlers pick the
+        browser entry automatically.</p>
+      </div>
+    </header>
+
+    <main class="wrap doc after-print">
+
+      <div class="doc-grid">
+        <aside class="toc" aria-label="On this page">
+          <b>on this page</b>
+          <a href="#try">try it</a>
+          <a href="#quick">quick start</a>
+          <a href="#options">options</a>
+          <a href="#raw">raw session</a>
+          <a href="#notes">shipping notes</a>
+        </aside>
+        <div>
+          <h3 id="try">Try it</h3>
+          <p>This box runs the library's own <code>playOnCanvas</code>, exactly as in the snippet below it.</p>
+          <div class="demo">
+            <div class="screen"><canvas id="demo"></canvas></div>
+            <form id="demo-form">
+              <input id="demo-text" value="Ship it" maxlength="40" autocomplete="off" spellcheck="false" />
+              <select id="demo-fx" aria-label="Effect"></select>
+              <button class="btn-ic" type="submit">Run</button>
+            </form>
+          </div>
+          <pre class="term"><code data-lang="js" id="demo-code"></code></pre>
+
+          <h3 id="quick">Quick start</h3>
+          <pre class="term"><code data-lang="js">import init, { playOnCanvas, listEffects } from 'ttfx-node/web';
+
+await init();                        // loads the wasm once (~1.5 MB)
+console.log(listEffects().length);   // 37
 
 const anim = playOnCanvas(canvas, 'Ship it', 'decrypt', {
   seed: 7,
   palette: '#daecc6,#bbdd97,#9ece6a,#678549,#39482e',
   bands: true,
 });
-await anim.done;
-anim.cancel(); // stop early</code></pre>
-      <h3>Options</h3>
-      <ul class="opts">
-        <li>Same vocabulary as Node <code>play</code>: <code>seed</code>,
-          <code>frameRate</code>, fixed <code>canvasWidth</code>/<code>canvasHeight</code></li>
-        <li><code>palette</code>, <code>background</code>, <code>bands</code> — theme like the CLI flags</li>
-        <li>Painter opts: <code>font</code>, <code>cellPx</code>, <code>transparent</code></li>
-        <li>Raw engine also exported: <code>Session</code>
-          (<code>new/step/fill/width/height/free</code>),
-          <code>effect_catalog()</code>, <code>paintFrame()</code></li>
-      </ul>
-      <h3>Notes</h3>
-      <ul class="opts">
-        <li>Serve the <code>wasm/</code> files beside your bundle (see the demo's copy script).</li>
-        <li>Dynamic-import the entry inside effects so it stays out of SSR bundles.</li>
-        <li>Prefer short inputs and bounded effects for ambient loops; cap with <code>maxFrames</code> thinking.</li>
-      </ul>
-    <footer>
-        <p>
-          Built by <a href="https://x.com/MO_warsi786">@owais</a>.
-        </p>
-      </footer>
+await anim.done;                     // resolves when the effect settles
+anim.cancel();                       // or stop early</code></pre>
+
+          <h3 id="options">Options</h3>
+          <div class="opts">
+            <div class="opt"><div>seed · frameRate</div><div>Same meaning as Node <code>play</code>.<span class="def">frameRate default: 60</span></div></div>
+            <div class="opt"><div>canvasWidth · canvasHeight</div><div>Fixed grid in cells; otherwise it hugs the input.</div></div>
+            <div class="opt"><div>palette · background · bands</div><div>Theme it like the CLI flags. Palette is a comma-separated hex list.</div></div>
+            <div class="opt"><div>font · cellPx · transparent</div><div>Painter options: CSS font family, cell size in px, and skipping the background fill.</div></div>
+          </div>
+
+          <h3 id="raw">Raw session</h3>
+          <p>
+            Need your own painter (this site has one: block characters become pixel-snapped rects)?
+            Drive the engine directly. <code>fill</code> writes packed cells into buffers you own:
+            u32 code points, 24-bit RGB, and u8 flags where <code>HIDDEN = 32</code>.
+          </p>
+          <pre class="term"><code data-lang="js">import init, { Session, makeBuffers } from 'ttfx-node/web';
+await init();
+
+const s = new Session('hi', 'beams', 40, 10, 7 /* seed */, 60);
+const buf = makeBuffers(s.width(), s.height());
+const tick = () => {
+  const alive = s.step();
+  s.fill(buf.symbols, buf.fg, buf.bg, buf.flags);
+  draw(buf, s.width(), s.height());   // your renderer
+  if (alive) requestAnimationFrame(tick);
+  else s.free();                      // free exactly once
+};
+tick();</code></pre>
+
+          <h3 id="notes">Shipping notes</h3>
+          <div class="opts">
+            <div class="opt"><div>The wasm file</div><div>Serve <code>wasm/ttfx_wasm_bg.wasm</code> beside your bundle, or pass its URL to <code>init()</code>. With Vite, import it with <code>?url</code>.</div></div>
+            <div class="opt"><div>SSR</div><div>Dynamic-import the entry inside an effect or <code>onMount</code> so it stays out of server bundles.</div></div>
+            <div class="opt"><div>Free once</div><div>Call <code>session.free()</code> exactly once. A double free traps and can wedge the wasm heap.</div></div>
+            <div class="opt"><div>Ambient loops</div><div>Prefer short input and bounded effects, and pause sessions that scroll off screen.</div></div>
+          </div>
+        </div>
+      </div>
     </main>
+
+    <footer class="foot">
+      <div class="wrap foot-grid">
+        <div>
+          <span class="brand">ttfx</span>
+          <p>
+            Effects, engine and CLI design by
+            <a href="https://github.com/ChrisBuilds/terminaltexteffects">TerminalTextEffects</a>,
+            via the <a href="https://github.com/omacom/ttfx">ttfx Rust port</a>. MIT.
+          </p>
+          <p>Built by <a href="https://x.com/MO_warsi786">@owais</a> · <a href="./llms.txt">llms.txt</a></p>
+        </div>
+        <nav aria-label="Footer">
+          <a href="./">Home</a><a href="./effects.html">Effects</a><a href="./cli.html">CLI</a><a href="./node.html">Node</a><a href="./web.html">Web</a>
+          <a href="https://github.com/Muhammad-Owais-Warsi/ttfx-js">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/web-page.ts"></script>
   </body>
 </html>

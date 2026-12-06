@@ -4,52 +4,128 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CLI reference — ttfx</title>
+    <meta name="description" content="ttfx CLI reference: usage, terminal options, theming with --palette and --bands, and every flag of all 37 effects." />
     <link rel="icon" href="./og.png" type="image/png" />
-    <meta name="theme-color" content="#0a0a10" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ttfx" />
-    <meta property="og:title" content="CLI reference - ttfx" />
-    <meta property="og:description" content="One static binary. Pipe text in, pick an effect. All 37 effects and their flags." />
-    <meta property="og:image" content="https://muhammad-owais-warsi.github.io/ttfx-js/og.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CLI reference - ttfx" />
-    <meta name="twitter:description" content="One static binary. Pipe text in, pick an effect. All 37 effects and their flags." />
-    <meta name="twitter:image" content="https://muhammad-owais-warsi.github.io/ttfx-js/og.png" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <nav>
-      <a class="brand" href="./">ttfx</a>
-      <a href="./cli.html" class="active hide-sm">CLI</a>
-      <a href="./node.html" class="hide-sm">Node</a>
-      <a href="./web.html" class="hide-sm">Web</a>
-      <a href="./effects.html" class="hide-sm">Effects</a>
-      <span class="spacer"></span>
-      <a class="nav-gh" href="https://github.com/Muhammad-Owais-Warsi/ttfx-js" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    <nav class="tmux" aria-label="Site">
+      <a class="sess" href="./">[ttfx-js]</a>
+      <div class="wins">
+        <a data-page="index.html" href="./">0:home</a>
+        <a data-page="effects.html" href="./effects.html">1:effects</a>
+        <a data-page="cli.html" href="./cli.html">2:cli</a>
+        <a data-page="node.html" href="./node.html">3:node</a>
+        <a data-page="web.html" href="./web.html">4:web</a>
+      </div>
+      <span class="sp"></span>
+      <div class="right">
+        <a href="https://github.com/Muhammad-Owais-Warsi/ttfx-js">github ↗</a>
+        <span class="hide-sm" id="tmux-clock">--:--:--</span>
+      </div>
     </nav>
-    <main class="wrap">
-      <h2 class="page-title">CLI reference</h2>
-      <p class="lede">One static binary. Pipe text in, pick an effect.</p>
-      <pre><code>&lt;producer&gt; | ttfx [terminal options] &lt;effect&gt; [effect options]
+
+    <header class="page-hero print">
+      <canvas class="dither" data-scene="rain" data-offset="23" aria-hidden="true"></canvas>
+      <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="wrap hero-copy">
+        <span class="label fig">fig. 01 — reference · ttfx-js</span>
+        <h1 aria-label="CLI reference"><span data-scramble aria-hidden="true">CLI reference</span></h1>
+        <p class="lede"><b>One static binary.</b> Pipe text in, pick an effect. No runtime, no Rust,
+        works with <code>npx</code> straight away.</p>
+      </div>
+    </header>
+
+    <main class="wrap doc after-print">
+
+      <div class="doc-grid">
+        <aside class="toc" aria-label="On this page">
+          <b>on this page</b>
+          <a href="#usage">usage</a>
+          <a href="#terminal">terminal options</a>
+          <a href="#theme">theming</a>
+          <a href="#recipes">recipes</a>
+          <a href="#effects">every effect</a>
+        </aside>
+        <div>
+          <h3 id="usage">Usage</h3>
+          <pre class="term"><code data-lang="sh">&lt;producer&gt; | ttfx [terminal options] &lt;effect&gt; [effect options]
 
 ttfx --help                 # all 37 effects and the terminal options
 ttfx &lt;effect&gt; --help        # options for one effect
-ttfx --random-effect        # surprise me (--include-effects / --exclude-effects)</code></pre>
-      <p>
-        Terminal options go before the effect name (canvas size, colors, frame
-        rate, wrapping); effect options go after it. Also useful:
-        <code>--seed</code> (deterministic runs),
-        <code>--palette HEX,..</code> + <code>--bands</code> (theme the word
-        in field stripes), <code>--print-completion bash|zsh</code>.
-      </p>
-      <h3>Every effect and its flags</h3>
-      <div id="cli-effects"></div>
-    <footer>
-        <p>
-          Built by <a href="https://x.com/MO_warsi786">@owais</a>.
-        </p>
-      </footer>
+ttfx --random-effect        # surprise me</code></pre>
+          <p>
+            Terminal options go <b>before</b> the effect name. Effect options go <b>after</b> it.
+            Installed globally as <code>ttfx</code> and <code>ttfx-js</code>; both names work.
+          </p>
+
+          <h3 id="terminal">Terminal options</h3>
+          <div class="opts">
+            <div class="opt"><div>--seed &lt;N&gt;</div><div>Deterministic run: same input and seed, same frames.</div></div>
+            <div class="opt"><div>--canvas-width / --canvas-height</div><div>Fix the canvas size instead of sizing it from the input.</div></div>
+            <div class="opt"><div>--frame-rate</div><div>Playback speed in frames per second.</div></div>
+            <div class="opt"><div>--input-file &lt;path&gt;</div><div>Read text from a file instead of stdin.</div></div>
+            <div class="opt"><div>--tab-width · --wrap-text</div><div>How tabs expand and whether long lines wrap.</div></div>
+            <div class="opt"><div>--no-color · --xterm-colors</div><div>No colour at all, or the 8-bit xterm palette for limited terminals.</div></div>
+            <div class="opt"><div>--terminal-background-color</div><div>Background colour effects fade to and from.</div></div>
+            <div class="opt"><div>--existing-color-handling</div><div>What to do with ANSI colours already in the input.</div></div>
+            <div class="opt"><div>--random-effect</div><div>Pick an effect at random; narrow the pool with <code>--include-effects</code> / <code>--exclude-effects</code>.</div></div>
+            <div class="opt"><div>--print-completion bash|zsh</div><div>Print a shell completion script.</div></div>
+          </div>
+
+          <h3 id="theme">Theming</h3>
+          <p>
+            Every effect takes <code>--palette HEX,..</code> to replace its default colours.
+            Add <code>--bands</code> to paint the word in horizontal field stripes
+            (4-3-4-3-5 rows from the top: <b>crest, hover, lit, mid, dim</b>). That is the look
+            used across this site.
+          </p>
+          <pre class="term"><code data-lang="sh">echo "ship it" | ttfx beams --palette ffffff,d4ff3a,3be8ff,8b5cff,ff2e88 --bands
+echo "ship it" | ttfx burn --palette ffe9c4,ffd58a,f5b942,f59e0b,92400e</code></pre>
+          <div class="callout"><b>Tip:</b> leave the <code>#</code> off hex colours. A shell reads a word starting with <code>#</code> as a comment.</div>
+
+          <h3 id="recipes">Recipes</h3>
+          <pre class="term"><code data-lang="sh">git log --oneline -10 | ttfx matrix          # your history, in the matrix
+figlet "deploy" | ttfx fireworks             # ascii art goes great with any effect
+ttfx --input-file banner.txt synthgrid       # read from a file
+ttfx --random-effect --exclude-effects matrix &lt; motd.txt
+echo "done" | ttfx decrypt --typing-speed 5  # effect flags go after the name</code></pre>
+
+          <h3 id="effects">Every effect and its flags</h3>
+          <p>All 37 effects, with flags taken from each one's <code>--help</code>. Every effect also takes <code>--palette</code> and <code>--bands</code>.</p>
+          <div class="tools">
+            <label class="search">
+              <input id="q" type="search" placeholder="Search effects and flags" autocomplete="off" spellcheck="false" aria-label="Filter effects" />
+            </label>
+            <button class="btn-ic" id="expand" type="button">expand all</button>
+          </div>
+          <div class="fxlist" id="cli-effects"></div>
+        </div>
+      </div>
     </main>
+
+    <footer class="foot">
+      <div class="wrap foot-grid">
+        <div>
+          <span class="brand">ttfx</span>
+          <p>
+            Effects, engine and CLI design by
+            <a href="https://github.com/ChrisBuilds/terminaltexteffects">TerminalTextEffects</a>,
+            via the <a href="https://github.com/omacom/ttfx">ttfx Rust port</a>. MIT.
+          </p>
+          <p>Built by <a href="https://x.com/MO_warsi786">@owais</a> · <a href="./llms.txt">llms.txt</a></p>
+        </div>
+        <nav aria-label="Footer">
+          <a href="./">Home</a><a href="./effects.html">Effects</a><a href="./cli.html">CLI</a><a href="./node.html">Node</a><a href="./web.html">Web</a>
+          <a href="https://github.com/Muhammad-Owais-Warsi/ttfx-js">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+
     <script type="module" src="/src/cli-page.ts"></script>
   </body>
 </html>

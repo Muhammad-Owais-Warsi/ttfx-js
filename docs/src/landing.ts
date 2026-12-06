@@ -1,134 +1,72 @@
-import { playOnCanvas } from 'ttfx-node/web';
-import { FONT, engine, sleep } from './shared';
+// Homepage: no engine here (the effects live on the effects page), just the
+// riso prints from boot(), the effect-name marquee, install tabs and copy.
+import { boot } from './chrome';
 
-const HERO_MS = 3000;
-const ART_URL = 'art.txt';
-// Amber field palette so every effect paints vividly on the dark page.
-const PALETTE = '#ffe9c4,#ffd58a,#f5b942,#f59e0b,#92400e';
-const BG = '#0a0a10';
-const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-// Each effect plays to its natural completion; the cap only guards runaways.
-const SAFETY_MS = 25000;
-// Full rotation, most prominent first. Sparse/ambient ones sit at the end;
-// the per-effect cap keeps their slots short.
-const HERO_FX = [
-  'beams',
-  'sweep',
-  'laseretch',
-  'crumble',
-  'decrypt',
-  'burn',
-  'waves',
-  'wipe',
-  'fireworks',
-  'slide',
-  'slice',
-  'pour',
-  'rain',
-  'scattered',
-  'spray',
-  'errorcorrect',
-  'expand',
-  'highlight',
-  'middleout',
-  'orbittingvolley',
-  'overflow',
-  'print',
-  'randomsequence',
-  'smoke',
-  'synthgrid',
-  'unstable',
-  'vhstape',
-  'binarypath',
-  'blackhole',
-  'bouncyballs',
-  'bubbles',
-  'matrix',
-  'rings',
-  'spotlights',
-  'swarm',
-  'thunderstorm',
+boot();
+
+const EFFECTS = [
+  'beams', 'binarypath', 'blackhole', 'bouncyballs', 'bubbles', 'burn', 'colorshift', 'crumble',
+  'decrypt', 'errorcorrect', 'expand', 'fireworks', 'highlight', 'laseretch', 'matrix',
+  'middleout', 'orbittingvolley', 'overflow', 'pour', 'print', 'rain', 'randomsequence',
+  'rings', 'scattered', 'slice', 'slide', 'smoke', 'spotlights', 'spray', 'swarm', 'sweep',
+  'synthgrid', 'thunderstorm', 'unstable', 'vhstape', 'waves', 'wipe',
 ];
-// Last time the hero moved to a new effect. A watchdog below reloads if the
-// loop ever wedges. Capped at 2 reloads per session so a deterministic crash
-// can't loop forever. Stall ceiling sits well above any legit full play.
-let lastTransition = Date.now();
-const STALL_MS = 60000;
-try {
-  const reloads = Number(sessionStorage.getItem('hero-reloads') ?? 0);
-  setInterval(() => {
-    if (Date.now() - lastTransition > STALL_MS && reloads < 2) {
-      sessionStorage.setItem('hero-reloads', String(reloads + 1));
-      location.reload();
-    }
-  }, 2000);
-} catch {
-  /* storage unavailable: watchdog stays armed without the cap */
-  setInterval(() => {
-    if (Date.now() - lastTransition > STALL_MS) location.reload();
-  }, 2000);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const $ = <T = any>(id: string) => document.getElementById(id) as T;
+
+function initMarquee() {
+  const fill = (row: HTMLElement, items: string[]) => {
+    for (let k = 0; k < 2; k++)
+      for (const name of items) {
+        const a = document.createElement('a');
+        a.href = `./effects.html#${name}`;
+        a.textContent = name;
+        a.title = `Open ${name} in the playground`;
+        if (k) {
+          a.tabIndex = -1;
+          a.setAttribute('aria-hidden', 'true');
+        }
+        const sep = document.createElement('span');
+        sep.className = 'sep';
+        sep.textContent = '✦';
+        sep.setAttribute('aria-hidden', 'true');
+        row.append(a, sep);
+      }
+  };
+  const half = Math.ceil(EFFECTS.length / 2);
+  fill($('mq1'), EFFECTS.slice(0, half));
+  fill($('mq2'), EFFECTS.slice(half));
 }
 
-const canvas = document.getElementById('hero') as HTMLCanvasElement;
-const hdg = document.getElementById('hero-effect') as HTMLElement;
+function initTabs() {
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.tab');
+  tabs.forEach((t) =>
+    t.addEventListener('click', () => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+    }),
+  );
+}
 
-async function playOnce(text: string, effect: string, seed: number, maxMs: number) {
-  const anim = playOnCanvas(canvas, text || 'hi', effect, {
-    seed,
-    font: FONT,
-    transparent: true,
-    palette: PALETTE,
-    background: BG,
-    bands: true,
+function initCopy() {
+  document.querySelectorAll<HTMLButtonElement>('.btn.cmd').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(btn.dataset.copy ?? 'npx ttfx-js beams').catch(() => {});
+      const ic = btn.querySelector('.ic')!;
+      ic.textContent = 'copied';
+      btn.classList.add('ok');
+      setTimeout(() => {
+        ic.textContent = 'copy';
+        btn.classList.remove('ok');
+      }, 1200);
+    });
   });
-  // Progress must never depend on anim.done settling: race it so quick
-  // effects advance early, but the cap alone moves us on even if done hangs.
-  await Promise.race([anim.done.catch(() => {}), sleep(maxMs)]);
-  try {
-    anim.cancel();
-  } catch {
-    /* already freed / already gone */
-  }
 }
 
-// The loop survives tab switches: rAF pauses while hidden, so the current
-// animation simply waits; on visibility it resumes. If the tab was hidden
-// long enough that the cap elapsed, cancel fires and the loop moves on —
-// either way it never gets stuck.
-async function heroLoop(art: string, effects: string[]) {
-  let i = 0;
-  for (;;) {
-    const effect = effects[i % effects.length];
-    i++;
-    lastTransition = Date.now();
-    hdg.innerHTML = '';
-    const b = document.createElement('b');
-    b.textContent = effect;
-    hdg.append(b);
-    try {
-      await playOnce(art, effect, (i * 7919) % 100000, SAFETY_MS);
-    } catch {
-      /* one bad effect never kills the loop */
-    }
-  }
-}
-
-async function boot() {
-  try {
-    await engine();
-  } catch (err) {
-    const status = document.getElementById('hero-effect') as HTMLElement;
-    status.textContent = 'engine failed to load — ' + String((err as Error)?.message ?? err);
-    return;
-  }
-  let art = 'terminal text fx';
-  try {
-    const res = await fetch(ART_URL);
-    if (res.ok) art = (await res.text()).trimEnd() || art;
-  } catch {
-    /* fall back to plain text */
-  }
-  await heroLoop(art, HERO_FX);
-}
-
-void boot();
+initMarquee();
+initTabs();
+initCopy();
