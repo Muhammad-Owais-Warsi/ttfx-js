@@ -6,7 +6,7 @@
     <title>ttfx — terminal text effects everywhere</title>
     <meta name="description" content="37 terminal text effects as a CLI, a Node API, and WebAssembly for the browser." />
     <link rel="icon" href="./og.png" type="image/png" />
-    <meta name="theme-color" content="#0a0a10" />
+    <meta name="theme-color" content="#0a0a0b" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ttfx" />
     <meta property="og:title" content="ttfx - terminal text effects everywhere" />
@@ -16,75 +16,174 @@
     <meta name="twitter:title" content="ttfx - terminal text effects everywhere" />
     <meta name="twitter:description" content="37 terminal text effects as a CLI, a Node API, and WebAssembly for the browser. Docs, reference, and live playground." />
     <meta name="twitter:image" content="https://muhammad-owais-warsi.github.io/ttfx-js/og.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <nav>
-      <a class="brand" href="./">ttfx</a>
-      <a href="./cli.html" class="hide-sm">CLI</a>
-      <a href="./node.html" class="hide-sm">Node</a>
-      <a href="./web.html" class="hide-sm">Web</a>
-      <a href="./effects.html" class="hide-sm">Effects</a>
-      <span class="spacer"></span>
-      <a class="nav-gh" href="https://github.com/Muhammad-Owais-Warsi/ttfx-js" aria-label="GitHub">
-        <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-      </a>
+    <nav class="tmux" aria-label="Site">
+      <a class="sess" href="./">[ttfx-js]</a>
+      <div class="wins">
+        <a data-page="index.html" href="./">0:home</a>
+        <a data-page="effects.html" href="./effects.html">1:effects</a>
+        <a data-page="cli.html" href="./cli.html">2:cli</a>
+        <a data-page="node.html" href="./node.html">3:node</a>
+        <a data-page="web.html" href="./web.html">4:web</a>
+      </div>
+      <span class="sp"></span>
+      <div class="right">
+        <a href="https://github.com/Muhammad-Owais-Warsi/ttfx-js">github ↗</a>
+        <span class="hide-sm" id="tmux-clock">--:--:--</span>
+      </div>
     </nav>
 
-    <header class="hero">
-      <h1>Terminal text effects, <span>everywhere.</span></h1>
-      <p class="sub">
-        One fast engine with 37 effects — shipped as a static binary, a Node
-        API, and WebAssembly that paints straight to canvas. What you see below
-        is the engine itself, looping every effect live.
-      </p>
-      <div class="hero-stage"><canvas id="hero"></canvas></div>
-      <p class="effect-hdg"><code id="hero-effect">loading</code></p></p>
-      <div class="cta">
-        <a class="btn-primary" href="./effects.html">Browse 37 effects</a>
-        <a class="btn-ghost" href="#install">Install</a>
+    <header class="hero print">
+      <canvas class="dither" id="dither" data-scene="planet" aria-hidden="true"></canvas>
+      <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="wrap hero-copy">
+        <a class="pill" href="./effects.html"><span class="dot"></span>37 effects<span class="pill-x"> · CLI, Node &amp; WebAssembly</span> →</a>
+        <h1 aria-label="Terminal text effects, everywhere.">
+          <span data-scramble aria-hidden="true">Terminal text effects,</span>
+          <span class="soft" data-scramble aria-hidden="true">everywhere.</span>
+        </h1>
+        <p class="sub">
+          One fast Rust engine. Ship it as a static binary, call it from Node, or run it
+          as WebAssembly that paints straight to canvas.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="./effects.html">Browse effects</a>
+          <button class="btn cmd" id="copy-cmd" type="button" data-copy="npx ttfx-js beams" title="Copy">
+            <span>$ <b>npx ttfx-js beams</b></span><span class="ic">copy</span>
+          </button>
+        </div>
+        <div class="hero-foot" aria-hidden="true" data-own-box>
+          <span>fig. 01 — bayer 8×8 · two inks · <span id="dither-xy">x 0.70 · y 0.75</span></span>
+          <span>move your cursor</span>
+        </div>
       </div>
     </header>
 
-    <main class="wrap">
-      <div class="cards">
-        <a class="scard" href="./cli.html">
-          <b>⌁ CLI</b>
-          <span>Pipe text in, pick an effect. One static binary, no runtime. <code>npx ttfx-js decrypt</code></span>
-        </a>
-        <a class="scard" href="./node.html">
-          <b>⬢ Node API</b>
-          <span><code>play()</code> for terminals, <code>getFrames()</code> for headless rendering. Deterministic per seed.</span>
-        </a>
-        <a class="scard" href="./web.html">
-          <b>◈ Web</b>
-          <span>Same engine as WebAssembly. Packed cells straight to <code>&lt;canvas&gt;</code> — no emulator.</span>
-        </a>
-      </div>
+    <div class="marquee" aria-label="All effects — click one to play it">
+      <div class="row" id="mq1"></div>
+      <div class="row rev" id="mq2"></div>
+    </div>
 
-      <section id="install">
-        <h2 class="page-title">Install</h2>
-        <h3>CLI — no install at all</h3>
-        <pre><code>npx ttfx-js decrypt            # runs once, pipe text in
-echo "hello" | npx ttfx-js beams</code></pre>
-        <h3>CLI — global</h3>
-        <pre><code>npm i -g ttfx-js
-echo "hello" | ttfx beams        # ttfx and ttfx-js both work</code></pre>
-        <h3>Library (Node + browser)</h3>
-        <pre><code>npm i ttfx-node</code></pre>
+    <main class="wrap">
+      <section class="sec">
+        <div class="sec-head">
+          <span class="label fig">fig. 02 — one engine</span>
+          <h2>Three ways to run it.</h2>
+          <p>The same effects and the same frames, from your shell, your Node CLI, or the browser.</p>
+        </div>
+        <div class="cards">
+          <a class="card riso" href="./cli.html">
+            <span class="label">CLI</span>
+            <h3>Pipe text in, pick an effect.</h3>
+            <p>One static binary with no runtime. Every effect and every flag.</p>
+            <pre class="term"><code data-lang="sh">echo "hello" | npx ttfx-js beams</code></pre>
+            <span class="go">CLI reference →</span>
+          </a>
+          <a class="card riso" href="./node.html">
+            <span class="label">Node</span>
+            <h3>Chalk-style functions.</h3>
+            <p><code>play()</code> for terminals, <code>getFrames()</code> for headless rendering.</p>
+            <pre class="term"><code data-lang="js">await play('Deploy complete', 'decrypt');</code></pre>
+            <span class="go">Node API →</span>
+          </a>
+          <a class="card riso" href="./web.html">
+            <span class="label">Web</span>
+            <h3>Straight to canvas.</h3>
+            <p>The engine as WebAssembly. No terminal emulator, no ANSI parsing.</p>
+            <pre class="term"><code data-lang="js">playOnCanvas(canvas, 'Ship it', 'burn');</code></pre>
+            <span class="go">Web docs →</span>
+          </a>
+        </div>
       </section>
 
-      <footer>
-        <p>
-          Effects, engine and CLI design by
-          <a href="https://github.com/ChrisBuilds/terminaltexteffects">TerminalTextEffects</a>,
-          via the <a href="https://github.com/omacom/ttfx">ttfx Rust port</a>
-          (Windows support from
-          <a href="https://github.com/Muhammad-Owais-Warsi/ttfx">this fork</a>).
-          MIT.</p><p>Built by <a href="https://x.com/MO_warsi786">@owais</a>.
-        </p>
-      </footer>
+      <section class="sec" id="seeded">
+        <div class="split">
+          <div class="sec-head">
+            <span class="label fig">fig. 03 — deterministic</span>
+            <h2>Same seed, same frames.</h2>
+            <p>
+              A virtual clock drives every effect, so nothing depends on wall time or terminal size.
+              Give it a seed and the output is byte-identical on every machine. CI holds the CLI,
+              Node and WebAssembly builds to the same bytes.
+            </p>
+            <div class="facts">
+              <div><span>CLI</span><code>--seed 7</code></div>
+              <div><span>Node</span><code>{ seed: 7 }</code></div>
+              <div><span>Web</span><code>new Session(…, 7)</code></div>
+            </div>
+          </div>
+          <pre class="term"><code data-lang="js">import { getFrames } from 'ttfx-node';
+
+const a = getFrames('ship it', 'decrypt', { seed: 7 });
+const b = getFrames('ship it', 'decrypt', { seed: 7 });
+
+a.join('') === b.join('');   // true, on every machine
+a.length;                    // same frame count, every run</code></pre>
+        </div>
+      </section>
+
+      <section class="sec" id="install">
+        <div class="sec-head">
+          <span class="label fig">fig. 04 — install</span>
+          <h2>Get started.</h2>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="tp1" id="t1">npx</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tp2" id="t2">global</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="tp3" id="t3">library</button>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="tp1" aria-labelledby="t1">
+          <pre class="term"><code data-lang="sh">echo "hello" | npx ttfx-js beams      # no install, pipe text in</code></pre>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="tp2" aria-labelledby="t2" hidden>
+          <pre class="term"><code data-lang="sh">npm i -g ttfx-js
+echo "hello" | ttfx beams             # ttfx and ttfx-js both work</code></pre>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="tp3" aria-labelledby="t3" hidden>
+          <pre class="term"><code data-lang="sh">npm i ttfx-node                       # Node API + the browser (wasm) entry</code></pre>
+        </div>
+      </section>
     </main>
+
+    <section class="band print">
+      <canvas class="dither" data-scene="horizon" data-offset="3" aria-hidden="true"></canvas>
+      <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="wrap hero-copy">
+        <span class="label fig">fig. 05 — the playground</span>
+        <h2>Pick an effect.<br /><span class="soft">Make it yours.</span></h2>
+        <p class="sub">All 37 effects, running live in your browser. Change the text, palette and seed, then copy the exact command.</p>
+        <div class="cta">
+          <a class="btn primary" href="./effects.html">Open the playground</a>
+          <button class="btn cmd" type="button" data-copy="npx ttfx-js --random-effect" title="Copy">
+            <span>$ <b>npx ttfx-js --random-effect</b></span><span class="ic">copy</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="wrap foot-grid">
+        <div>
+          <span class="brand">ttfx</span>
+          <p>
+            Effects, engine and CLI design by
+            <a href="https://github.com/ChrisBuilds/terminaltexteffects">TerminalTextEffects</a>,
+            via the <a href="https://github.com/omacom/ttfx">ttfx Rust port</a>
+            (Windows support from <a href="https://github.com/Muhammad-Owais-Warsi/ttfx">this fork</a>). MIT.
+          </p>
+          <p>Built by <a href="https://x.com/MO_warsi786">@owais</a> · <a href="./llms.txt">llms.txt</a></p>
+        </div>
+        <nav aria-label="Footer">
+          <a href="./effects.html">Effects</a><a href="./cli.html">CLI</a><a href="./node.html">Node</a><a href="./web.html">Web</a>
+          <a href="https://github.com/Muhammad-Owais-Warsi/ttfx-js">GitHub</a>
+        </nav>
+      </div>
+    </footer>
 
     <script type="module" src="/src/landing.ts"></script>
   </body>

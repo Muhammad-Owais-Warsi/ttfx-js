@@ -11,12 +11,14 @@ npm run build    # dist/ (wired for the /ttfx-js/ subpath via relative URLs)
 
 Notes:
 
-- `src/data/cli.json` is generated from the real binary — per-effect
-  `--help` for all 37 effects. Regenerate with the fork's release binary:
-  loop `ttfx <effect> --help` into the same shape
-  (`{ main, effects: [{ name, help }] }`).
+- The headers are riso prints: `src/dither.ts` is one WebGL shader per scene
+  (planet, rings, rain, waves, tunnel, horizon, plus a quiet site backdrop),
+  ordered-dithered in two misregistered inks. The text is masked so the
+  animation runs behind it without hurting legibility. They run at 30 fps,
+  slower under `prefers-reduced-motion`; `?motion` forces full speed.
+- The engine itself (`ttfx-node/web`, WebAssembly) runs on the effects
+  playground and the Web demo only; the wasm is imported from
+  `node_modules` via `?url`, so there is no copy step.
+- `src/cli-help.json` is the real `--help` for the CLI and all 37 effects.
 - `public/og.png` is the social card + favicon. `og:image`/`twitter:image`
   use the absolute Pages URL; update them if the domain ever changes.
-- `public/art.txt` is the hero wordmark art, fetched at runtime.
-- The hero loops the engine live (`ttfx-node/web` + canvas); keep it
-  dependency-light — no frameworks, no terminal emulator.
